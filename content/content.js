@@ -1,0 +1,148 @@
+let activeOverlay = null;
+let lastSelection = null;
+
+chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
+  if (request.action === "open-overlay") {
+    showOverlay();
+  }
+});
+
+function getSelectionData() {
+  const sel = window.getSelection();
+  if (sel && sel.rangeCount > 0) {
+    const range = sel.getRangeAt(0);
+    const text = range.toString().trim();
+    if (text) {
+      return {
+        text: text,
+        range: range,
+        isContentEditable: true,
+        element: range.commonAncestorContainer.parentElement
+      };
+    }
+  }
+
+  const activeEl = document.activeElement;
+  if (activeEl && (activeEl.tagName === 'TEXTAREA' || (activeEl.tagName === 'INPUT' && activeEl.type === 'text'))) {
+    const start = activeEl.selectionStart;
+    const end = activeEl.selectionEnd;
+    const text = activeEl.value.substring(start, end).trim();
+    if (text) {
+      return {
+        text: text,
+        start: start,
+        end: end,
+        isContentEditable: false,
+        element: activeEl
+      };
+    }
+  }
+  return null;
+}
+
+function showOverlay() {
+  const selection = getSelectionData();
+  if (!selection) {
+    alert("Please select some text first.");
+    return;
+  }
+  lastSelection = selection;
+
+  if (activeOverlay) activeOverlay.remove();
+
+  const container = document.createElement('div');
+  container.id = 'inline-ai-editor-overlay';
+  
+  // Position near selection
+  let rect;
+  if (selection.isContentEditable) {
+    rect = selection.range.getBoundingClientRect();
+  } else {
+    // For textareas, we approximate or just center it
+    rect = selection.element.getBoundingClientRect();
+  }
+
+  container.style.top = `${window.scrollY + rect.bottom + 10}px`;
+  container.style.left = `${window.scrollX + rect.left}px`;
+
+  container.innerHTML = `
+    <div class="iai-header">FlashEdit</div>
+    <textarea id="iai-instruction" placeholder="What should I do with this text? (e.g. make it concise)"></textarea>
+    <div id="iai-preview-container" style="display:none;">
+      <div class="iai-label">Preview:</div>
+      <div id="iai-preview-text"></div>
+    </div>
+    <div class="iai-actions">
+      <button id="iai-btn-preview">Preview</button>
+      <button id="iai-btn-apply" disabled>Apply</button>
+      <button id="iai-btn-cancel">Cancel</button>
+    </div>
+    <div id="iai-status"></div>
+  `;
+
+  document.body.appendChild(container);
+  activeOverlay = container;
+
+  document.getElementById('iai-btn-preview').onclick = handlePreview;
+  document.getElementById('iai-btn-apply').onclick = handleApply;
+  document.getElementById('iai-btn-cancel').onclick = () => {
+    container.remove();
+    activeOverlay = null;
+  };
+
+  document.getElementById('iai-instruction').focus();
+}
+
+async function handlePreview() {
+  const instruction = document.getElementById('iai-instruction').value;
+  if (!instruction) return;
+
+  const status = document.getElementById('iai-status');
+  const previewContainer = document.getElementById('iai-preview-container');
+  const previewText = document.getElementById('iai-preview-text');
+  const applyBtn = document.getElementById('iai-btn-apply');
+
+  status.innerText = "Processing...";
+  applyBtn.disabled = true;
+
+  chrome.runtime.sendMessage({
+    action: "process-text",
+    payload: {
+      instruction: instruction,
+      selectedText: lastSelection.text
+    }
+  }, (response) => {
+    if (response.error) {
+      status.innerText = "Error: " + response.error;
+    } else {
+      status.innerText = "";
+      previewContainer.style.display = 'block';
+      previewText.innerText = response.outputText;
+      applyBtn.disabled = false;
+      lastSelection.newText = response.outputText;
+    }
+  });
+}
+
+function handleApply() {
+  const newText = lastSelection.newText;
+  if (!newText) return;
+
+  if (lastSelection.isContentEditable) {
+    const range = lastSelection.range;
+    range.deleteContents();
+    const textNode = document.createTextNode(newText);
+    range.insertNode(textNode);
+    
+    // Trigger input event for frameworks like React/Notion
+    lastSelection.element.dispatchEvent(new Event('input', { bubbles: true }));
+  } else {
+    const el = lastSelection.element;
+    const val = el.value;
+    el.value = val.substring(0, lastSelection.start) + newText + val.substring(lastSelection.end);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+
+  activeOverlay.remove();
+  activeOverlay = null;
+}

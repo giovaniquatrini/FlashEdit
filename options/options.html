@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>FlashEdit Settings</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; line-height: 1.6; }
+    h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
+    .section { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 8px; }
+    label { display: block; margin-bottom: 5px; font-weight: bold; }
+    input[type="text"], input[type="password"], select { width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+    .hint { font-size: 0.85em; color: #666; margin-top: -10px; margin-bottom: 15px; }
+    button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 16px; }
+    button:hover { background: #0056b3; }
+    #status { margin-top: 10px; font-weight: bold; color: green; }
+  </style>
+</head>
+<body>
+  <h1>FlashEdit Settings</h1>
+  
+  <div class="section">
+    <label for="provider">AI Provider</label>
+    <select id="provider">
+      <option value="openai">OpenAI</option>
+      <option value="openrouter">OpenRouter</option>
+      <option value="groq">Groq</option>
+      <option value="google">Google Gemini</option>
+    </select>
+
+    <div id="config-openai" class="provider-config">
+      <label>OpenAI API Key</label>
+      <input type="password" id="openaiKey" placeholder="sk-...">
+      <label>Model</label>
+      <input type="text" id="openaiModel" placeholder="gpt-3.5-turbo">
+    </div>
+
+    <div id="config-openrouter" class="provider-config" style="display:none;">
+      <label>OpenRouter API Key</label>
+      <input type="password" id="openrouterKey" placeholder="sk-or-...">
+      <label>Model</label>
+      <input type="text" id="openrouterModel" placeholder="openai/gpt-3.5-turbo">
+    </div>
+
+    <div id="config-groq" class="provider-config" style="display:none;">
+      <label>Groq API Key</label>
+      <input type="password" id="groqKey" placeholder="gsk_...">
+      <label>Model</label>
+      <input type="text" id="groqModel" placeholder="llama3-8b-8192">
+    </div>
+
+    <div id="config-google" class="provider-config" style="display:none;">
+      <label>Google API Key</label>
+      <input type="password" id="googleKey" placeholder="AIza...">
+      <label>Model</label>
+      <input type="text" id="googleModel" placeholder="gemini-1.5-flash">
+    </div>
+  </div>
+
+  <div class="section">
+    <label>Temperature (0.0 - 1.0)</label>
+    <input type="text" id="temperature" placeholder="0.7">
+    <div class="hint">Higher values make output more creative, lower values more deterministic.</div>
+  </div>
+
+  <div class="section">
+    <h3>Shortcuts</h3>
+    <p>To configure a keyboard shortcut, go to: <br>
+    <code>chrome://extensions/shortcuts</code></p>
+  </div>
+
+  <button id="save">Save Settings</button>
+  <div id="status"></div>
+
+  <script src="options.js"></script>
+</body>
+</html>
