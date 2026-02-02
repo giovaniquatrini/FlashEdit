@@ -4,40 +4,46 @@
 
 FlashEdit is an open-source Chrome extension that brings AI-powered text editing directly into your browser. Select text anywhere, give an instruction, and watch your content transform instantly.
 
+![FlashEdit Logo](icons/icon128.png)
+
 ## ✨ Features
 
 - 🎯 **Inline Editing**: Edit text directly in any web editor (Notion, Gmail, GitHub, etc.)
-- 🤖 **Multi-Provider Support**: Choose between OpenAI, Google Gemini, OpenRouter, or Groq
-- ⚡ **Lightning Fast**: No context switching - edit right where you are
-- 🔒 **Privacy First**: Your API keys stay local, no telemetry
-- 🎨 **Smart Diff**: Preview changes before applying
-- ↩️ **Undo Support**: Native undo/redo whenever possible
-- 🎛️ **Customizable**: Configure presets, temperature, and more
+- 🤖 **Multi-Provider Support**: Integrates with OpenAI, Google Gemini, OpenRouter, and Groq.
+- 🌍 **Multi-Language**: Fully localized in English and Portuguese (PT-BR).
+- 🧠 **Context Awareness**: Optional "Expand Context" to let AI read the full page for better edits.
+- 📝 **Markdown Support**: Choose between Markdown formatting or plain text output.
+- ⚡ **Lightning Fast**: No context switching - edit right where you are.
+- 🔒 **Privacy First**: Your API keys stay local in your browser. No telemetry.
+- 🎨 **Smart UI**: Draggable overlay, auto-positioning, and model auto-loading.
+- ↩️ **Undo Support**: Native undo/redo works in most editors.
 
 ## 🚀 Quick Start
 
 ### Installation
 
-1. Download the latest release
-2. Open Chrome and go to `chrome://extensions/`
-3. Enable "Developer mode"
-4. Click "Load unpacked" and select the extension folder
+1. Clone or download this repository.
+2. Open Chrome and go to `chrome://extensions/`.
+3. Enable **"Developer mode"** (top right).
+4. Click **"Load unpacked"** and select the `FlashEdit` folder.
 
 ### Setup
 
-1. Click the FlashEdit icon in your toolbar
-2. Go to Options
-3. Select your preferred AI provider
-4. Enter your API key
-5. Configure your model preferences
+1. Click the FlashEdit icon in your toolbar (pin it for easy access).
+2. Go to **Options** (right-click icon -> Options, or click and select settings).
+3. Select your AI Provider (OpenAI, Google, etc.).
+4. Enter your API Key.
+5. Click **"Load Models"** to auto-fetch available models.
+6. Configure your preferences (Language, Markdown, Temperature).
 
 ### Usage
 
-1. Select any text on a webpage
-2. Right-click and choose "Edit with FlashEdit" (or use your custom shortcut)
-3. Enter your editing instruction (e.g., "make this more concise")
-4. Click **Preview** to see the result
-5. Click **Apply** to replace the text
+1. **Select** any text on a webpage.
+2. Click the **FlashEdit icon** in the toolbar (or set a keyboard shortcut).
+3. Enter your instruction (e.g., *"Fix grammar"*, *"Translate to Spanish"*, *"Make it punchy"*).
+4. (Optional) Check **"Expand context"** if the AI needs to read the whole page.
+5. Click **Preview**.
+6. If you like it, click **Apply**.
 
 ## 🔧 Configuration
 
@@ -50,65 +56,43 @@ FlashEdit is an open-source Chrome extension that brings AI-powered text editing
 
 ### Custom Shortcuts
 
-FlashEdit doesn't set a default keyboard shortcut to avoid conflicts. You can set your own:
-
+FlashEdit doesn't enforce a default shortcut to avoid conflicts. To set one:
 1. Go to `chrome://extensions/shortcuts`
-2. Find FlashEdit
-3. Set your preferred shortcut
+2. Find **FlashEdit**.
+3. Click the pen icon and press your desired combination (e.g., `Alt+J` or `Ctrl+Shift+E`).
 
 ## 🛠️ Development
-
-### Prerequisites
-
-- Node.js 18+
-- npm or pnpm
-
-### Build from Source
-
-```bash
-# Clone the repository
-git clone https://github.com/yourusername/flashedit.git
-cd flashedit
-
-# Install dependencies
-npm install
-
-# Build the extension
-npm run build
-
-# For development with hot reload
-npm run dev
-```
 
 ### Project Structure
 
 ```
-/extension
-  /content          # Content scripts for selection & overlay
-  /background       # Service worker & AI providers
-  /options          # Options/settings page
-  manifest.json     # Extension manifest
-/docs               # Documentation
+/FlashEdit
+  /background       # Service worker & AI providers logic
+  /content          # Content scripts (overlay, text selection, DOM manipulation)
+  /options          # Settings page (Vue-like vanilla JS + CSS)
+  /icons            # App icons
+  manifest.json     # Chrome Extension V3 Manifest
 ```
+
+### Building Not Required
+This makes use of standard web technologies (ES6 Modules). No build step (Webpack/Vite) is currently required, making it easy to hack on!
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please read our [Contributing Guide](CONTRIBUTING.md) first.
+Contributions are welcome!
+1. Fork the repo.
+2. Create a feature branch.
+3. Submit a Pull Request.
 
 ## 🔒 Privacy & Security
 
-- **No Telemetry**: We don't collect any usage data
-- **Local Keys**: API keys are stored locally in Chrome storage
-- **No Third-Party Services**: Your data only goes to your chosen AI provider
-- **Open Source**: Audit the code yourself
+- **No Telemetry**: We don't collect usage data.
+- **Local Storage**: API keys are stored in `chrome.storage.local`.
+- **Direct Connection**: The extension talks directly to the AI APIs; no middleman server.
 
 ## 📄 License
 
-MIT License - see [LICENSE](LICENSE) for details
-
-## 🙏 Acknowledgments
-
-Built with modern web technologies and love for productivity.
+MIT License - see [LICENSE](LICENSE) for details.
 
 ---
 
