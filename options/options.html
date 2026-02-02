@@ -5,165 +5,589 @@
   <meta charset="UTF-8">
   <title>FlashEdit - Configurações</title>
   <style>
+    :root {
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --success: #10b981;
+      --danger: #ef4444;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-300: #d1d5db;
+      --gray-400: #9ca3af;
+      --gray-500: #6b7280;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-800: #1f2937;
+      --gray-900: #111827;
+      --radius: 12px;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.1), 0 1px 2px rgba(0, 0, 0, 0.06);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
     body {
-      font-family: sans-serif;
-      padding: 20px;
-      max-width: 600px;
-      margin: auto;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      background: linear-gradient(135deg, var(--gray-50) 0%, var(--gray-100) 100%);
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 20px;
+      color: var(--gray-800);
       line-height: 1.6;
     }
 
-    h1 {
-      border-bottom: 2px solid #eee;
-      padding-bottom: 10px;
+    .container {
+      max-width: 580px;
+      margin: 0 auto;
     }
 
-    .section {
+    .header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    .header h1 {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 0 0 8px 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .header h1::before {
+      content: '⚡';
+      font-size: 32px;
+    }
+
+    .header p {
+      color: var(--gray-500);
+      margin: 0;
+      font-size: 15px;
+    }
+
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 16px;
+      border: 1px solid var(--gray-200);
+      transition: box-shadow 0.2s;
+    }
+
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+
+    .card-title {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--gray-500);
+      margin: 0 0 16px 0;
+    }
+
+    .form-group {
       margin-bottom: 20px;
-      padding: 15px;
-      border: 1px solid #eee;
-      border-radius: 8px;
+    }
+
+    .form-group:last-child {
+      margin-bottom: 0;
     }
 
     label {
       display: block;
-      margin-bottom: 5px;
-      font-weight: bold;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-700);
+      margin-bottom: 6px;
     }
 
     input[type="text"],
     input[type="password"],
     select {
       width: 100%;
-      padding: 8px;
-      margin-bottom: 15px;
-      border: 1px solid #ccc;
-      border-radius: 4px;
-      box-sizing: border-box;
+      padding: 12px 14px;
+      font-size: 14px;
+      border: 1px solid var(--gray-300);
+      border-radius: 8px;
+      background: white;
+      color: var(--gray-800);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15);
+    }
+
+    input::placeholder {
+      color: var(--gray-400);
+    }
+
+    .input-with-action {
+      display: flex;
+      gap: 10px;
+    }
+
+    .input-with-action input {
+      flex: 1;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--gray-100);
+      color: var(--gray-700);
+      border: 1px solid var(--gray-300);
+    }
+
+    .btn-secondary:hover {
+      background: var(--gray-200);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    .btn-sm {
+      padding: 10px 16px;
+      font-size: 13px;
+    }
+
+    .provider-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .provider-tab {
+      padding: 10px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--gray-300);
+      background: white;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      color: var(--gray-600);
+    }
+
+    .provider-tab:hover {
+      background: var(--gray-50);
+      border-color: var(--gray-400);
+    }
+
+    .provider-tab.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .provider-config {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .provider-config.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-5px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .toggle-row:first-child {
+      padding-top: 0;
+    }
+
+    .toggle-info {
+      flex: 1;
+    }
+
+    .toggle-info .toggle-title {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--gray-700);
+      margin: 0;
+    }
+
+    .toggle-info .toggle-desc {
+      font-size: 13px;
+      color: var(--gray-500);
+      margin: 4px 0 0 0;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      flex-shrink: 0;
+      margin-left: 16px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--gray-300);
+      transition: 0.2s;
+      border-radius: 24px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 18px;
+      width: 18px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+
+    .toggle-switch input:checked+.toggle-slider {
+      background-color: var(--primary);
+    }
+
+    .toggle-switch input:checked+.toggle-slider:before {
+      transform: translateX(20px);
+    }
+
+    .status-message {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      animation: slideIn 0.3s ease;
+    }
+
+    .status-message.show {
+      display: flex;
+    }
+
+    .status-message.success {
+      background: #ecfdf5;
+      color: #065f46;
+      border: 1px solid #a7f3d0;
+    }
+
+    .status-message.error {
+      background: #fef2f2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     .hint {
-      font-size: 0.85em;
-      color: #666;
-      margin-top: -10px;
-      margin-bottom: 15px;
+      font-size: 13px;
+      color: var(--gray-500);
+      margin-top: 6px;
     }
 
-    button {
-      background: #007bff;
-      color: white;
-      border: none;
-      padding: 10px 20px;
-      border-radius: 4px;
-      cursor: pointer;
-      font-size: 16px;
+    .shortcut-box {
+      background: var(--gray-100);
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+      font-size: 13px;
+      color: var(--gray-600);
+      user-select: all;
     }
 
-    button:hover {
-      background: #0056b3;
+    .loading-spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid var(--gray-300);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
     }
 
-    #status {
-      margin-top: 10px;
-      font-weight: bold;
-      color: green;
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
     }
 
-    .checkbox-option {
-      margin-bottom: 10px;
-    }
-
-    .checkbox-option label {
+    .model-status {
+      font-size: 12px;
+      color: var(--gray-500);
+      margin-top: 6px;
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-weight: normal;
-      cursor: pointer;
+      gap: 6px;
     }
 
-    .checkbox-option input[type="checkbox"] {
-      width: auto;
-      margin: 0;
+    .model-status.success {
+      color: var(--success);
+    }
+
+    .model-status.error {
+      color: var(--danger);
+    }
+
+    .language-select {
+      display: flex;
+      gap: 8px;
+    }
+
+    .language-btn {
+      padding: 8px 16px;
+      font-size: 13px;
+      border: 1px solid var(--gray-300);
+      background: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .language-btn.active {
+      background: var(--gray-800);
+      color: white;
+      border-color: var(--gray-800);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 24px;
+      color: var(--gray-400);
+      font-size: 13px;
     }
   </style>
 </head>
 
 <body>
-  <h1 data-i18n="settings_title">Configurações do FlashEdit</h1>
-
-  <div class="section">
-    <label for="language" data-i18n="language_label">Idioma</label>
-    <select id="language">
-      <option value="pt">Português</option>
-      <option value="en">English</option>
-    </select>
-  </div>
-
-  <div class="section">
-    <label for="provider" data-i18n="provider_label">Provedor de IA</label>
-    <select id="provider">
-      <option value="openai">OpenAI</option>
-      <option value="openrouter">OpenRouter</option>
-      <option value="groq">Groq</option>
-      <option value="google">Google Gemini</option>
-    </select>
-
-    <div id="config-openai" class="provider-config">
-      <label data-i18n="api_key_label">Chave da API OpenAI</label>
-      <input type="password" id="openaiKey" placeholder="sk-...">
-      <label data-i18n="model_label">Modelo</label>
-      <input type="text" id="openaiModel" placeholder="gpt-3.5-turbo">
+  <div class="container">
+    <div class="header">
+      <h1 data-i18n="settings_title">FlashEdit</h1>
+      <p data-i18n="settings_subtitle">Configure sua experiência de edição com IA</p>
     </div>
 
-    <div id="config-openrouter" class="provider-config" style="display:none;">
-      <label data-i18n="api_key_label">Chave da API OpenRouter</label>
-      <input type="password" id="openrouterKey" placeholder="sk-or-...">
-      <label data-i18n="model_label">Modelo</label>
-      <input type="text" id="openrouterModel" placeholder="openai/gpt-3.5-turbo">
+    <div id="status-message" class="status-message"></div>
+
+    <!-- Language -->
+    <div class="card">
+      <div class="card-title" data-i18n="language_label">Idioma</div>
+      <div class="language-select">
+        <button type="button" class="language-btn active" data-lang="pt">🇧🇷 Português</button>
+        <button type="button" class="language-btn" data-lang="en">🇺🇸 English</button>
+      </div>
     </div>
 
-    <div id="config-groq" class="provider-config" style="display:none;">
-      <label data-i18n="api_key_label">Chave da API Groq</label>
-      <input type="password" id="groqKey" placeholder="gsk_...">
-      <label data-i18n="model_label">Modelo</label>
-      <input type="text" id="groqModel" placeholder="llama3-8b-8192">
+    <!-- AI Provider -->
+    <div class="card">
+      <div class="card-title" data-i18n="provider_label">Provedor de IA</div>
+
+      <div class="provider-tabs">
+        <button type="button" class="provider-tab active" data-provider="openai">OpenAI</button>
+        <button type="button" class="provider-tab" data-provider="openrouter">OpenRouter</button>
+        <button type="button" class="provider-tab" data-provider="groq">Groq</button>
+        <button type="button" class="provider-tab" data-provider="google">Google</button>
+      </div>
+
+      <!-- OpenAI -->
+      <div id="config-openai" class="provider-config active">
+        <div class="form-group">
+          <label data-i18n="api_key_label">Chave da API</label>
+          <div class="input-with-action">
+            <input type="password" id="openaiKey" placeholder="sk-...">
+            <button type="button" id="loadOpenAIModels" class="btn btn-secondary btn-sm" data-i18n="load_models">
+              Carregar Modelos
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="model_label">Modelo</label>
+          <input type="text" id="openaiModel" placeholder="gpt-4o" list="openaiModelsList">
+          <datalist id="openaiModelsList"></datalist>
+          <div id="openaiModelStatus" class="model-status"></div>
+        </div>
+      </div>
+
+      <!-- OpenRouter -->
+      <div id="config-openrouter" class="provider-config">
+        <div class="form-group">
+          <label data-i18n="api_key_label">Chave da API</label>
+          <div class="input-with-action">
+            <input type="password" id="openrouterKey" placeholder="sk-or-...">
+            <button type="button" id="loadOpenRouterModels" class="btn btn-secondary btn-sm" data-i18n="load_models">
+              Carregar Modelos
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="model_label">Modelo</label>
+          <input type="text" id="openrouterModel" placeholder="openai/gpt-4o" list="openrouterModelsList">
+          <datalist id="openrouterModelsList"></datalist>
+          <div id="openrouterModelStatus" class="model-status"></div>
+        </div>
+      </div>
+
+      <!-- Groq -->
+      <div id="config-groq" class="provider-config">
+        <div class="form-group">
+          <label data-i18n="api_key_label">Chave da API</label>
+          <div class="input-with-action">
+            <input type="password" id="groqKey" placeholder="gsk_...">
+            <button type="button" id="loadGroqModels" class="btn btn-secondary btn-sm" data-i18n="load_models">
+              Carregar Modelos
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="model_label">Modelo</label>
+          <input type="text" id="groqModel" placeholder="llama-3.3-70b-versatile" list="groqModelsList">
+          <datalist id="groqModelsList"></datalist>
+          <div id="groqModelStatus" class="model-status"></div>
+        </div>
+      </div>
+
+      <!-- Google -->
+      <div id="config-google" class="provider-config">
+        <div class="form-group">
+          <label data-i18n="api_key_label">Chave da API</label>
+          <div class="input-with-action">
+            <input type="password" id="googleKey" placeholder="AIza...">
+            <button type="button" id="loadGoogleModels" class="btn btn-secondary btn-sm" data-i18n="load_models">
+              Carregar Modelos
+            </button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label data-i18n="model_label">Modelo</label>
+          <input type="text" id="googleModel" placeholder="gemini-2.0-flash" list="googleModelsList">
+          <datalist id="googleModelsList"></datalist>
+          <div id="googleModelStatus" class="model-status"></div>
+        </div>
+      </div>
     </div>
 
-    <div id="config-google" class="provider-config" style="display:none;">
-      <label data-i18n="api_key_label">Chave da API Google</label>
-      <input type="password" id="googleKey" placeholder="AIza...">
-      <label data-i18n="model_label">Modelo</label>
-      <input type="text" id="googleModel" placeholder="gemini-1.5-flash">
+    <!-- Settings -->
+    <div class="card">
+      <div class="card-title" data-i18n="settings_card_title">Configurações</div>
+
+      <div class="form-group">
+        <label data-i18n="temperature_label">Temperatura</label>
+        <input type="text" id="temperature" placeholder="0.7">
+        <div class="hint" data-i18n="temperature_hint">Valores entre 0.0 e 1.0. Mais alto = mais criativo.</div>
+      </div>
+
+      <div class="toggle-row">
+        <div class="toggle-info">
+          <p class="toggle-title" data-i18n="use_markdown">Gerar em Markdown</p>
+          <p class="toggle-desc" data-i18n="markdown_hint">Formata a saída com títulos, listas e negrito</p>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="useMarkdown">
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Shortcuts -->
+    <div class="card">
+      <div class="card-title" data-i18n="shortcuts_title">Atalhos</div>
+      <p style="margin: 0 0 12px; color: var(--gray-600); font-size: 14px;" data-i18n="shortcuts_desc">
+        Para configurar um atalho de teclado, acesse:
+      </p>
+      <div class="shortcut-box">chrome://extensions/shortcuts</div>
+    </div>
+
+    <!-- Save Button -->
+    <button type="button" id="save" class="btn btn-primary btn-block" data-i18n="save_button">
+      Salvar Configurações
+    </button>
+
+    <div class="footer">
+      FlashEdit v1.0 • Made with ❤️
     </div>
   </div>
-
-  <div class="section">
-    <label data-i18n="temperature_label">Temperatura (0.0 - 1.0)</label>
-    <input type="text" id="temperature" placeholder="0.7">
-    <div class="hint" data-i18n="temperature_hint">Valores mais altos tornam a saída mais criativa, valores menores mais
-      determinísticos.</div>
-  </div>
-
-  <div class="section">
-    <label data-i18n="output_format_label">Formato de Saída</label>
-    <div class="checkbox-option">
-      <label>
-        <input type="checkbox" id="useMarkdown">
-        <span data-i18n="use_markdown">Gerar texto em Markdown</span>
-      </label>
-    </div>
-    <div class="hint" data-i18n="markdown_hint">Quando ativado, a IA formatará o texto usando Markdown. Desativado =
-      texto plano.</div>
-  </div>
-
-  <div class="section">
-    <h3 data-i18n="shortcuts_title">Atalhos</h3>
-    <p data-i18n="shortcuts_desc">Para configurar um atalho de teclado, acesse:</p>
-    <code>chrome://extensions/shortcuts</code>
-  </div>
-
-  <button id="save" data-i18n="save_button">Salvar Configurações</button>
-  <div id="status"></div>
 
   <script src="options.js"></script>
 </body>
