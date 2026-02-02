@@ -2,6 +2,7 @@ let activeOverlay = null;
 let lastSelection = null;
 let useExpandedContext = false;
 let currentLang = 'pt';
+let useMarkdown = false; // Default, will be updated from settings
 
 // Translations for the overlay
 const overlayI18n = {
@@ -15,7 +16,8 @@ const overlayI18n = {
     btn_cancel: 'Cancelar',
     processing: 'Processando...',
     reading_context: 'Lendo contexto da página...',
-    error_prefix: 'Erro: '
+    error_prefix: 'Erro: ',
+    use_markdown: 'Markdown'
   },
   en: {
     select_text: 'Please select some text first.',
@@ -27,7 +29,8 @@ const overlayI18n = {
     btn_cancel: 'Cancel',
     processing: 'Processing...',
     reading_context: 'Reading page context...',
-    error_prefix: 'Error: '
+    error_prefix: 'Error: ',
+    use_markdown: 'Markdown'
   }
 };
 
@@ -37,9 +40,10 @@ function t(key) {
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "open-overlay") {
-    // Load language setting before showing overlay
+    // Load settings before showing overlay
     chrome.storage.local.get('settings', (data) => {
       currentLang = data.settings?.language || 'pt';
+      useMarkdown = data.settings?.useMarkdown || false;
       showOverlay();
     });
   }
@@ -91,24 +95,46 @@ function showOverlay() {
   const container = document.createElement('div');
   container.id = 'inline-ai-editor-overlay';
   
-  // Position near selection
+  // Position near selection with viewport checking
   let rect;
   if (selection.isContentEditable) {
     rect = selection.range.getBoundingClientRect();
   } else {
-    // For textareas, we approximate or just center it
     rect = selection.element.getBoundingClientRect();
   }
 
-  container.style.top = `${window.scrollY + rect.bottom + 10}px`;
-  container.style.left = `${window.scrollX + rect.left}px`;
+  const overlayWidth = 350; // Approximated width from CSS
+  const overlayHeight = 300; // Approximated max height
+  
+  let top = window.scrollY + rect.bottom + 10;
+  let left = window.scrollX + rect.left;
+
+  // Check right edge
+  if ((left + overlayWidth) > window.innerWidth) {
+    left = window.innerWidth - overlayWidth - 20;
+  }
+  
+  // Check bottom edge - if not enough space, put it above
+  if ((rect.bottom + overlayHeight) > window.innerHeight) {
+    top = window.scrollY + rect.top - overlayHeight - 10;
+  }
+
+  // Ensure positive values
+  top = Math.max(10, top);
+  left = Math.max(10, left);
+
+  container.style.top = `${top}px`;
+  container.style.left = `${left}px`;
 
   container.innerHTML = `
-    <div class="iai-header">FlashEdit</div>
+    <div class="iai-header" id="iai-header-drag">FlashEdit</div>
     <textarea id="iai-instruction" placeholder="${t('instruction_placeholder')}"></textarea>
     <div class="iai-context-toggle">
-      <label>
+      <label title="Read full page text for better context">
         <input type="checkbox" id="iai-expand-context"> ${t('expand_context')}
+      </label>
+      <label style="margin-left: 10px;" title="Enable Markdown formatting in response">
+        <input type="checkbox" id="iai-use-markdown" ${useMarkdown ? 'checked' : ''}> ${t('use_markdown')}
       </label>
     </div>
     <div id="iai-preview-container" style="display:none;">
@@ -125,6 +151,30 @@ function showOverlay() {
 
   document.body.appendChild(container);
   activeOverlay = container;
+
+  // Draggable logic
+  const header = document.getElementById('iai-header-drag');
+  let isDragging = false;
+  let offsetX, offsetY;
+
+  header.onmousedown = function(e) {
+    isDragging = true;
+    offsetX = e.clientX - container.getBoundingClientRect().left;
+    offsetY = e.clientY - container.getBoundingClientRect().top;
+    header.style.cursor = 'grabbing';
+  };
+
+  document.onmousemove = function(e) {
+    if (isDragging) {
+      container.style.left = (e.clientX - offsetX) + 'px';
+      container.style.top = (e.clientY - offsetY) + 'px';
+    }
+  };
+
+  document.onmouseup = function() {
+    isDragging = false;
+    if(header) header.style.cursor = 'move';
+  };
 
   document.getElementById('iai-btn-preview').onclick = handlePreview;
   document.getElementById('iai-btn-apply').onclick = handleApply;
@@ -169,6 +219,9 @@ async function handlePreview() {
 
   const expandContextCheckbox = document.getElementById('iai-expand-context');
   useExpandedContext = expandContextCheckbox?.checked || false;
+  
+  const useMarkdownCheckbox = document.getElementById('iai-use-markdown');
+  const shouldUseMarkdown = useMarkdownCheckbox?.checked || false;
 
   const status = document.getElementById('iai-status');
   const previewContainer = document.getElementById('iai-preview-container');
@@ -185,7 +238,8 @@ async function handlePreview() {
     payload: {
       instruction: instruction,
       selectedText: lastSelection.text,
-      contextText: contextText
+      contextText: contextText,
+      useMarkdown: shouldUseMarkdown // Override global setting with local preference
     }
   }, (response) => {
     if (response.error) {
