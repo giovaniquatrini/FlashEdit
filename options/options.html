@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-  <title>FlashEdit Settings</title>
+  <title>FlashEdit - Configurações</title>
   <style>
     body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; line-height: 1.6; }
     h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
@@ -15,10 +15,18 @@
   </style>
 </head>
 <body>
-  <h1>FlashEdit Settings</h1>
+  <h1 data-i18n="settings_title">Configurações do FlashEdit</h1>
   
   <div class="section">
-    <label for="provider">AI Provider</label>
+    <label for="language" data-i18n="language_label">Idioma</label>
+    <select id="language">
+      <option value="pt">Português</option>
+      <option value="en">English</option>
+    </select>
+  </div>
+
+  <div class="section">
+    <label for="provider" data-i18n="provider_label">Provedor de IA</label>
     <select id="provider">
       <option value="openai">OpenAI</option>
       <option value="openrouter">OpenRouter</option>
@@ -27,47 +35,47 @@
     </select>
 
     <div id="config-openai" class="provider-config">
-      <label>OpenAI API Key</label>
+      <label data-i18n="api_key_label">Chave da API OpenAI</label>
       <input type="password" id="openaiKey" placeholder="sk-...">
-      <label>Model</label>
+      <label data-i18n="model_label">Modelo</label>
       <input type="text" id="openaiModel" placeholder="gpt-3.5-turbo">
     </div>
 
     <div id="config-openrouter" class="provider-config" style="display:none;">
-      <label>OpenRouter API Key</label>
+      <label data-i18n="api_key_label">Chave da API OpenRouter</label>
       <input type="password" id="openrouterKey" placeholder="sk-or-...">
-      <label>Model</label>
+      <label data-i18n="model_label">Modelo</label>
       <input type="text" id="openrouterModel" placeholder="openai/gpt-3.5-turbo">
     </div>
 
     <div id="config-groq" class="provider-config" style="display:none;">
-      <label>Groq API Key</label>
+      <label data-i18n="api_key_label">Chave da API Groq</label>
       <input type="password" id="groqKey" placeholder="gsk_...">
-      <label>Model</label>
+      <label data-i18n="model_label">Modelo</label>
       <input type="text" id="groqModel" placeholder="llama3-8b-8192">
     </div>
 
     <div id="config-google" class="provider-config" style="display:none;">
-      <label>Google API Key</label>
+      <label data-i18n="api_key_label">Chave da API Google</label>
       <input type="password" id="googleKey" placeholder="AIza...">
-      <label>Model</label>
+      <label data-i18n="model_label">Modelo</label>
       <input type="text" id="googleModel" placeholder="gemini-1.5-flash">
     </div>
   </div>
 
   <div class="section">
-    <label>Temperature (0.0 - 1.0)</label>
+    <label data-i18n="temperature_label">Temperatura (0.0 - 1.0)</label>
     <input type="text" id="temperature" placeholder="0.7">
-    <div class="hint">Higher values make output more creative, lower values more deterministic.</div>
+    <div class="hint" data-i18n="temperature_hint">Valores mais altos tornam a saída mais criativa, valores menores mais determinísticos.</div>
   </div>
 
   <div class="section">
-    <h3>Shortcuts</h3>
-    <p>To configure a keyboard shortcut, go to: <br>
-    <code>chrome://extensions/shortcuts</code></p>
+    <h3 data-i18n="shortcuts_title">Atalhos</h3>
+    <p data-i18n="shortcuts_desc">Para configurar um atalho de teclado, acesse:</p>
+    <code>chrome://extensions/shortcuts</code>
   </div>
 
-  <button id="save">Save Settings</button>
+  <button id="save" data-i18n="save_button">Salvar Configurações</button>
   <div id="status"></div>
 
   <script src="options.js"></script>

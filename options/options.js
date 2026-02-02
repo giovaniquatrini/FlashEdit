@@ -1,3 +1,54 @@
+// Translations
+const i18n = {
+  pt: {
+    settings_title: 'Configurações do FlashEdit',
+    language_label: 'Idioma',
+    provider_label: 'Provedor de IA',
+    api_key_label: 'Chave da API',
+    model_label: 'Modelo',
+    temperature_label: 'Temperatura (0.0 - 1.0)',
+    temperature_hint: 'Valores mais altos tornam a saída mais criativa, valores menores mais determinísticos.',
+    shortcuts_title: 'Atalhos',
+    shortcuts_desc: 'Para configurar um atalho de teclado, acesse:',
+    save_button: 'Salvar Configurações',
+    saved_message: 'Configurações salvas!'
+  },
+  en: {
+    settings_title: 'FlashEdit Settings',
+    language_label: 'Language',
+    provider_label: 'AI Provider',
+    api_key_label: 'API Key',
+    model_label: 'Model',
+    temperature_label: 'Temperature (0.0 - 1.0)',
+    temperature_hint: 'Higher values make output more creative, lower values more deterministic.',
+    shortcuts_title: 'Shortcuts',
+    shortcuts_desc: 'To configure a keyboard shortcut, go to:',
+    save_button: 'Save Settings',
+    saved_message: 'Settings saved!'
+  }
+};
+
+let currentLang = 'pt';
+
+function applyTranslations(lang) {
+  currentLang = lang;
+  const translations = i18n[lang] || i18n.pt;
+  
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (translations[key]) {
+      el.textContent = translations[key];
+    }
+  });
+  
+  // Update page title
+  document.title = lang === 'pt' ? 'FlashEdit - Configurações' : 'FlashEdit - Settings';
+}
+
+document.getElementById('language').addEventListener('change', (e) => {
+  applyTranslations(e.target.value);
+});
+
 document.getElementById('provider').addEventListener('change', (e) => {
   const provider = e.target.value;
   document.querySelectorAll('.provider-config').forEach(el => el.style.display = 'none');
@@ -6,6 +57,7 @@ document.getElementById('provider').addEventListener('change', (e) => {
 
 function saveOptions() {
   const settings = {
+    language: document.getElementById('language').value,
     provider: document.getElementById('provider').value,
     openaiKey: document.getElementById('openaiKey').value,
     openaiModel: document.getElementById('openaiModel').value,
@@ -20,15 +72,19 @@ function saveOptions() {
 
   chrome.storage.local.set({ settings }, () => {
     const status = document.getElementById('status');
-    status.textContent = 'Settings saved!';
+    status.textContent = i18n[currentLang].saved_message;
     setTimeout(() => { status.textContent = ''; }, 2000);
   });
 }
 
 function restoreOptions() {
   chrome.storage.local.get('settings', (data) => {
-    if (!data.settings) return;
-    const s = data.settings;
+    const s = data.settings || {};
+    
+    // Restore language (default: pt)
+    const lang = s.language || 'pt';
+    document.getElementById('language').value = lang;
+    applyTranslations(lang);
     
     document.getElementById('provider').value = s.provider || 'openai';
     document.getElementById('openaiKey').value = s.openaiKey || '';

@@ -1,10 +1,47 @@
 let activeOverlay = null;
 let lastSelection = null;
 let useExpandedContext = false;
+let currentLang = 'pt';
+
+// Translations for the overlay
+const overlayI18n = {
+  pt: {
+    select_text: 'Por favor, selecione algum texto primeiro.',
+    instruction_placeholder: 'O que devo fazer com este texto? (ex: deixe mais conciso)',
+    expand_context: 'Expandir contexto (ler página inteira)',
+    preview_label: 'Prévia:',
+    btn_preview: 'Prévia',
+    btn_apply: 'Aplicar',
+    btn_cancel: 'Cancelar',
+    processing: 'Processando...',
+    reading_context: 'Lendo contexto da página...',
+    error_prefix: 'Erro: '
+  },
+  en: {
+    select_text: 'Please select some text first.',
+    instruction_placeholder: 'What should I do with this text? (e.g. make it concise)',
+    expand_context: 'Expand context (read full page)',
+    preview_label: 'Preview:',
+    btn_preview: 'Preview',
+    btn_apply: 'Apply',
+    btn_cancel: 'Cancel',
+    processing: 'Processing...',
+    reading_context: 'Reading page context...',
+    error_prefix: 'Error: '
+  }
+};
+
+function t(key) {
+  return overlayI18n[currentLang]?.[key] || overlayI18n.pt[key] || key;
+}
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "open-overlay") {
-    showOverlay();
+    // Load language setting before showing overlay
+    chrome.storage.local.get('settings', (data) => {
+      currentLang = data.settings?.language || 'pt';
+      showOverlay();
+    });
   }
 });
 
@@ -44,7 +81,7 @@ function getSelectionData() {
 function showOverlay() {
   const selection = getSelectionData();
   if (!selection) {
-    alert("Please select some text first.");
+    alert(t('select_text'));
     return;
   }
   lastSelection = selection;
@@ -68,20 +105,20 @@ function showOverlay() {
 
   container.innerHTML = `
     <div class="iai-header">FlashEdit</div>
-    <textarea id="iai-instruction" placeholder="What should I do with this text? (e.g. make it concise)"></textarea>
+    <textarea id="iai-instruction" placeholder="${t('instruction_placeholder')}"></textarea>
     <div class="iai-context-toggle">
       <label>
-        <input type="checkbox" id="iai-expand-context"> Expand context (read full page)
+        <input type="checkbox" id="iai-expand-context"> ${t('expand_context')}
       </label>
     </div>
     <div id="iai-preview-container" style="display:none;">
-      <div class="iai-label">Preview:</div>
+      <div class="iai-label">${t('preview_label')}</div>
       <div id="iai-preview-text"></div>
     </div>
     <div class="iai-actions">
-      <button id="iai-btn-preview">Preview</button>
-      <button id="iai-btn-apply" disabled>Apply</button>
-      <button id="iai-btn-cancel">Cancel</button>
+      <button id="iai-btn-preview">${t('btn_preview')}</button>
+      <button id="iai-btn-apply" disabled>${t('btn_apply')}</button>
+      <button id="iai-btn-cancel">${t('btn_cancel')}</button>
     </div>
     <div id="iai-status"></div>
   `;
@@ -138,7 +175,7 @@ async function handlePreview() {
   const previewText = document.getElementById('iai-preview-text');
   const applyBtn = document.getElementById('iai-btn-apply');
 
-  status.innerText = useExpandedContext ? "Reading page context..." : "Processing...";
+  status.innerText = useExpandedContext ? t('reading_context') : t('processing');
   applyBtn.disabled = true;
 
   const contextText = useExpandedContext ? getPageContext() : null;
@@ -152,7 +189,7 @@ async function handlePreview() {
     }
   }, (response) => {
     if (response.error) {
-      status.innerText = "Error: " + response.error;
+      status.innerText = t('error_prefix') + response.error;
     } else {
       status.innerText = "";
       previewContainer.style.display = 'block';
