@@ -133,7 +133,7 @@ function showOverlay() {
       <label title="Read full page text for better context">
         <input type="checkbox" id="iai-expand-context"> ${t('expand_context')}
       </label>
-      <label style="margin-left: 10px;" title="Enable Markdown formatting in response">
+      <label title="Enable Markdown formatting in response">
         <input type="checkbox" id="iai-use-markdown" ${useMarkdown ? 'checked' : ''}> ${t('use_markdown')}
       </label>
     </div>
