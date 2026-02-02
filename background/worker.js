@@ -24,6 +24,11 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   }
 });
 
+// Handle click on extension icon
+chrome.action.onClicked.addListener((tab) => {
+  chrome.tabs.sendMessage(tab.id, { action: "open-overlay" });
+});
+
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "process-text") {
     handleProcessText(request.payload).then(sendResponse);

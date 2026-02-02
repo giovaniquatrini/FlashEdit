@@ -90,7 +90,23 @@ function showOverlay() {
     activeOverlay = null;
   };
 
-  document.getElementById('iai-instruction').focus();
+  const instructionInput = document.getElementById('iai-instruction');
+  
+  // Prevent keyboard events from leaking to the page (Notion, etc.)
+  const stopPropagation = (e) => e.stopPropagation();
+  instructionInput.addEventListener('keydown', stopPropagation);
+  instructionInput.addEventListener('keyup', stopPropagation);
+  instructionInput.addEventListener('keypress', stopPropagation);
+  
+  // Close on Escape
+  instructionInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      container.remove();
+      activeOverlay = null;
+    }
+  });
+
+  instructionInput.focus();
 }
 
 async function handlePreview() {
@@ -130,17 +146,43 @@ function handleApply() {
 
   if (lastSelection.isContentEditable) {
     const range = lastSelection.range;
-    range.deleteContents();
-    const textNode = document.createTextNode(newText);
-    range.insertNode(textNode);
+    const element = lastSelection.element;
     
-    // Trigger input event for frameworks like React/Notion
-    lastSelection.element.dispatchEvent(new Event('input', { bubbles: true }));
+    // Focus the element first
+    if (element && element.focus) {
+      element.focus();
+    }
+    
+    // Restore the selection
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    
+    // Try execCommand first (better undo support for editors like Notion)
+    const success = document.execCommand('insertText', false, newText);
+    
+    if (!success) {
+      // Fallback to manual replacement
+      range.deleteContents();
+      const textNode = document.createTextNode(newText);
+      range.insertNode(textNode);
+      
+      // Trigger input event for frameworks like React/Notion
+      element.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText' }));
+    }
   } else {
     const el = lastSelection.element;
-    const val = el.value;
-    el.value = val.substring(0, lastSelection.start) + newText + val.substring(lastSelection.end);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.focus();
+    el.setSelectionRange(lastSelection.start, lastSelection.end);
+    
+    // Try execCommand first
+    const success = document.execCommand('insertText', false, newText);
+    
+    if (!success) {
+      const val = el.value;
+      el.value = val.substring(0, lastSelection.start) + newText + val.substring(lastSelection.end);
+      el.dispatchEvent(new InputEvent('input', { bubbles: true }));
+    }
   }
 
   activeOverlay.remove();
