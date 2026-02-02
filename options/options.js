@@ -8,6 +8,9 @@ const i18n = {
     model_label: 'Modelo',
     temperature_label: 'Temperatura (0.0 - 1.0)',
     temperature_hint: 'Valores mais altos tornam a saída mais criativa, valores menores mais determinísticos.',
+    output_format_label: 'Formato de Saída',
+    use_markdown: 'Gerar texto em Markdown',
+    markdown_hint: 'Quando ativado, a IA formatará o texto usando Markdown. Desativado = texto plano.',
     shortcuts_title: 'Atalhos',
     shortcuts_desc: 'Para configurar um atalho de teclado, acesse:',
     save_button: 'Salvar Configurações',
@@ -21,6 +24,9 @@ const i18n = {
     model_label: 'Model',
     temperature_label: 'Temperature (0.0 - 1.0)',
     temperature_hint: 'Higher values make output more creative, lower values more deterministic.',
+    output_format_label: 'Output Format',
+    use_markdown: 'Generate text in Markdown',
+    markdown_hint: 'When enabled, AI will format text using Markdown. Disabled = plain text.',
     shortcuts_title: 'Shortcuts',
     shortcuts_desc: 'To configure a keyboard shortcut, go to:',
     save_button: 'Save Settings',
@@ -67,7 +73,8 @@ function saveOptions() {
     groqModel: document.getElementById('groqModel').value,
     googleKey: document.getElementById('googleKey').value,
     googleModel: document.getElementById('googleModel').value,
-    temperature: document.getElementById('temperature').value || '0.7'
+    temperature: document.getElementById('temperature').value || '0.7',
+    useMarkdown: document.getElementById('useMarkdown').checked
   };
 
   chrome.storage.local.set({ settings }, () => {
@@ -96,6 +103,7 @@ function restoreOptions() {
     document.getElementById('googleKey').value = s.googleKey || '';
     document.getElementById('googleModel').value = s.googleModel || '';
     document.getElementById('temperature').value = s.temperature || '0.7';
+    document.getElementById('useMarkdown').checked = s.useMarkdown || false;
 
     // Trigger change to show correct config
     document.getElementById('provider').dispatchEvent(new Event('change'));

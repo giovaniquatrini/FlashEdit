@@ -1,22 +1,95 @@
 <!DOCTYPE html>
 <html>
+
 <head>
   <title>FlashEdit - Configurações</title>
   <style>
-    body { font-family: sans-serif; padding: 20px; max-width: 600px; margin: auto; line-height: 1.6; }
-    h1 { border-bottom: 2px solid #eee; padding-bottom: 10px; }
-    .section { margin-bottom: 20px; padding: 15px; border: 1px solid #eee; border-radius: 8px; }
-    label { display: block; margin-bottom: 5px; font-weight: bold; }
-    input[type="text"], input[type="password"], select { width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
-    .hint { font-size: 0.85em; color: #666; margin-top: -10px; margin-bottom: 15px; }
-    button { background: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-size: 16px; }
-    button:hover { background: #0056b3; }
-    #status { margin-top: 10px; font-weight: bold; color: green; }
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+      line-height: 1.6;
+    }
+
+    h1 {
+      border-bottom: 2px solid #eee;
+      padding-bottom: 10px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #eee;
+      border-radius: 8px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    input[type="text"],
+    input[type="password"],
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      box-sizing: border-box;
+    }
+
+    .hint {
+      font-size: 0.85em;
+      color: #666;
+      margin-top: -10px;
+      margin-bottom: 15px;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    #status {
+      margin-top: 10px;
+      font-weight: bold;
+      color: green;
+    }
+
+    .checkbox-option {
+      margin-bottom: 10px;
+    }
+
+    .checkbox-option label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: normal;
+      cursor: pointer;
+    }
+
+    .checkbox-option input[type="checkbox"] {
+      width: auto;
+      margin: 0;
+    }
   </style>
 </head>
+
 <body>
   <h1 data-i18n="settings_title">Configurações do FlashEdit</h1>
-  
+
   <div class="section">
     <label for="language" data-i18n="language_label">Idioma</label>
     <select id="language">
@@ -66,7 +139,20 @@
   <div class="section">
     <label data-i18n="temperature_label">Temperatura (0.0 - 1.0)</label>
     <input type="text" id="temperature" placeholder="0.7">
-    <div class="hint" data-i18n="temperature_hint">Valores mais altos tornam a saída mais criativa, valores menores mais determinísticos.</div>
+    <div class="hint" data-i18n="temperature_hint">Valores mais altos tornam a saída mais criativa, valores menores mais
+      determinísticos.</div>
+  </div>
+
+  <div class="section">
+    <label data-i18n="output_format_label">Formato de Saída</label>
+    <div class="checkbox-option">
+      <label>
+        <input type="checkbox" id="useMarkdown">
+        <span data-i18n="use_markdown">Gerar texto em Markdown</span>
+      </label>
+    </div>
+    <div class="hint" data-i18n="markdown_hint">Quando ativado, a IA formatará o texto usando Markdown. Desativado =
+      texto plano.</div>
   </div>
 
   <div class="section">
@@ -80,4 +166,5 @@
 
   <script src="options.js"></script>
 </body>
+
 </html>

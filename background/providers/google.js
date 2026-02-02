@@ -3,6 +3,15 @@ export class GoogleProvider {
     const apiKey = settings.googleKey;
     const model = settings.googleModel || 'gemini-1.5-flash';
     
+    // Determine output format instruction
+    const formatInstruction = settings.useMarkdown 
+      ? 'Format the output using Markdown when appropriate (headings, lists, bold, etc.).'
+      : 'Return plain text only. Do NOT use any Markdown formatting (no **, #, -, etc.).';
+    
+    const systemPrompt = `You are a helpful editor. Apply the instructions to the text. Preserve names, numbers and intent. ${formatInstruction} Return ONLY the final edited text without any explanations or quotes.`;
+    
+    const userContent = `INSTRUCTION: ${instruction}\n\nTEXT: ${selectedText}${contextText ? `\n\nCONTEXT: ${contextText}` : ''}`;
+    
     const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`, {
       method: 'POST',
       headers: {
@@ -11,7 +20,7 @@ export class GoogleProvider {
       body: JSON.stringify({
         contents: [{
           parts: [{
-            text: `You are a helpful editor. Apply the instructions to the text. Preserve names, numbers and intent. Return ONLY the final edited text without any explanations or quotes.\n\nINSTRUCTION: ${instruction}\n\nTEXT: ${selectedText}`
+            text: `${systemPrompt}\n\n${userContent}`
           }]
         }],
         generationConfig: {
