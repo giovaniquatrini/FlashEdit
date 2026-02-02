@@ -1,10 +1,12 @@
+<p align="center">
+  <img src="icons/icon128.png" alt="FlashEdit Logo" width="128" />
+</p>
+
 # ⚡ FlashEdit
 
 **Edit with AI. Instantly.**
 
 FlashEdit is an open-source Chrome extension that brings AI-powered text editing directly into your browser. Select text anywhere, give an instruction, and watch your content transform instantly.
-
-![FlashEdit Logo](icons/icon128.png)
 
 ## ✨ Features
 
