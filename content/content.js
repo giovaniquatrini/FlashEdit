@@ -1,5 +1,6 @@
 let activeOverlay = null;
 let lastSelection = null;
+let useExpandedContext = false;
 
 chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
   if (request.action === "open-overlay") {
@@ -68,6 +69,11 @@ function showOverlay() {
   container.innerHTML = `
     <div class="iai-header">FlashEdit</div>
     <textarea id="iai-instruction" placeholder="What should I do with this text? (e.g. make it concise)"></textarea>
+    <div class="iai-context-toggle">
+      <label>
+        <input type="checkbox" id="iai-expand-context"> Expand context (read full page)
+      </label>
+    </div>
     <div id="iai-preview-container" style="display:none;">
       <div class="iai-label">Preview:</div>
       <div id="iai-preview-text"></div>
@@ -109,23 +115,40 @@ function showOverlay() {
   instructionInput.focus();
 }
 
+function getPageContext() {
+  // Get visible text content from the page, limited to avoid token overflow
+  const bodyText = document.body.innerText || '';
+  // Limit to ~8000 chars to avoid overwhelming the AI
+  const maxLength = 8000;
+  if (bodyText.length > maxLength) {
+    return bodyText.substring(0, maxLength) + '\n... [truncated]';
+  }
+  return bodyText;
+}
+
 async function handlePreview() {
   const instruction = document.getElementById('iai-instruction').value;
   if (!instruction) return;
+
+  const expandContextCheckbox = document.getElementById('iai-expand-context');
+  useExpandedContext = expandContextCheckbox?.checked || false;
 
   const status = document.getElementById('iai-status');
   const previewContainer = document.getElementById('iai-preview-container');
   const previewText = document.getElementById('iai-preview-text');
   const applyBtn = document.getElementById('iai-btn-apply');
 
-  status.innerText = "Processing...";
+  status.innerText = useExpandedContext ? "Reading page context..." : "Processing...";
   applyBtn.disabled = true;
+
+  const contextText = useExpandedContext ? getPageContext() : null;
 
   chrome.runtime.sendMessage({
     action: "process-text",
     payload: {
       instruction: instruction,
-      selectedText: lastSelection.text
+      selectedText: lastSelection.text,
+      contextText: contextText
     }
   }, (response) => {
     if (response.error) {
