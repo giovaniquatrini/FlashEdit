@@ -51,7 +51,7 @@ FlashEdit is an open-source Chrome extension that brings AI-powered text editing
 
 ### Supported Providers
 
-- **OpenAI**: GPT-5.1, GPT-3.5, and other models
+- **OpenAI**: GPT-5.1, GPT-4.1, and other models
 - **Google**: Gemini 3 Pro, Gemini 3 Flash, and other models
 - **OpenRouter**: Access to multiple model providers
 - **Groq**: Fast inference with Llama and Mixtral, and other models
