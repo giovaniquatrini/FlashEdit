@@ -186,10 +186,15 @@ function showOverlay() {
   const instructionInput = document.getElementById('iai-instruction');
   
   // Prevent keyboard events from leaking to the page (Notion, etc.)
-  const stopPropagation = (e) => e.stopPropagation();
-  instructionInput.addEventListener('keydown', stopPropagation);
-  instructionInput.addEventListener('keyup', stopPropagation);
-  instructionInput.addEventListener('keypress', stopPropagation);
+  // and ensure text expanders work correctly within the modal
+  const stopPropagation = (e) => {
+    e.stopPropagation();
+    e.stopImmediatePropagation();
+  };
+  
+  ['keydown', 'keyup', 'keypress', 'input', 'textInput', 'paste', 'compositionstart', 'compositionend', 'mousedown', 'mouseup', 'click'].forEach(eventType => {
+    instructionInput.addEventListener(eventType, stopPropagation);
+  });
   
   // Close on Escape
   instructionInput.addEventListener('keydown', (e) => {
@@ -198,6 +203,28 @@ function showOverlay() {
       activeOverlay = null;
     }
   });
+
+  // Aggressively keep focus when interacting with the modal
+  // This helps with text expanders that might momentarily lose focus
+  const focusInterval = setInterval(() => {
+    if (!activeOverlay) {
+      clearInterval(focusInterval);
+      return;
+    }
+    // If focus is lost to body or outside container, pull it back
+    if (document.activeElement === document.body || (document.activeElement && !container.contains(document.activeElement))) {
+      // Don't steal focus if user explicitly clicked outside (which would close modal, but just in case)
+      // We only want to trap focus if the modal is meant to be active
+      instructionInput.focus();
+    }
+  }, 50);
+
+  // Cleanup interval when closed
+  const originalRemove = container.remove.bind(container);
+  container.remove = function() {
+    clearInterval(focusInterval);
+    originalRemove();
+  };
 
   instructionInput.focus();
 }
